@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Starmon Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Painel Administrativo</h1>
+    <div class="card-admin">
+        <h3>Aprovar PIX</h3>
+        <input type="text" id="targetId" placeholder="ID do Jogador (Ex: VUL-123)">
+        <input type="number" id="amount" placeholder="Qtd Diamonds">
+        <button onclick="liberar()">LIBERAR DIAMONDS</button>
+    </div>
+    <script>
+        function liberar() {
+            alert("Diamonds enviados para " + document.getElementById('targetId').value);
+        }
+    </script>
+</body>
+</html>

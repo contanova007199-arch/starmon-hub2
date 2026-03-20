@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starmon Hub - Cadastro de Mestre</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Ajustes específicos para a tela de cadastro */
+        .card-login {
+            max-width: 400px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #1e1e1e;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #4facfe;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: #252525;
+            color: white;
+            box-sizing: border-box; /* Garante que o padding não quebre a largura */
+        }
+        .btn-register {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+        .btn-register:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+        .footer-link {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .footer-link a {
+            color: #4facfe;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-login">
+        <h1>STARMON HUB</h1>
+        <p>Crie sua conta intergaláctica</p>
+
+        <div id="msg" style="padding: 10px; border-radius: 5px; margin-bottom: 15px; display: none;"></div>
+
+        <div class="input-group">
+            <label>E-mail</label>
+            <input type="email" id="email" placeholder="exemplo@email.com">
+        </div>
+
+        <div class="input-group">
+            <label>Senha</label>
+            <input type="password" id="pass" placeholder="Mínimo 6 caracteres">
+        </div>
+
+        <div class="input-group">
+            <label>Apelido (Nick)</label>
+            <input type="text" id="nick" placeholder="Como quer ser chamado?">
+        </div>
+
+        <div class="input-group">
+            <label>Planeta de Origem</label>
+            <select id="planet">
+                <option value="VUL">VULCANOS (Fogo)</option>
+                <option value="ARC">ARCTURUS (Gelo)</option>
+                <option value="HYD">HYDROS (Água)</option>
+                <option value="ELE">ELECTRA (Elétrico)</option>
+                <option value="TER">TERRALUZ (Terra)</option>
+                <option value="AER">AERONOS (Ar)</option>
+            </select>
+        </div>
+
+        <button class="btn-register" id="btn-reg" onclick="registrar()">CRIAR CONTA</button>
+
+        <div class="footer-link">
+            Já possui uma conta? <a href="login.html">Faça Login</a>
+        </div>
+    </div>
+
+    <script>
+        async function registrar() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('pass').value;
+            const nick = document.getElementById('nick').value;
+            const planet = document.getElementById('planet').value;
+            const msgDiv = document.getElementById('msg');
+            const btn = document.getElementById('btn-reg');
+
+            // Validação simples no front-end
+            if (!email || !password || !nick) {
+                showMsg("Preencha todos os campos!", "red");
+                return;
+            }
+
+            btn.innerText = "PROCESSANDO...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, nick, planet })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMsg("Conta criada! Redirecionando...", "green");
+                    // Salva os dados para a próxima tela
+                    localStorage.setItem('starmon_user', JSON.stringify(data));
+                    
+                    setTimeout(() => {
+                        window.location.href = 'hangar.html';
+                    }, 1500);
+                } else {
+                    showMsg(data.error || "Erro ao cadastrar.", "red");
+                    btn.innerText = "CRIAR CONTA";
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                showMsg("Erro de conexão com o servidor.", "red");
+                btn.innerText = "CRIAR CONTA";
+                btn.disabled = false;
+            }
+        }
+
+        function showMsg(text, color) {
+            const msgDiv = document.getElementById('msg');
+            msgDiv.innerText = text;
+            msgDiv.style.display = "block";
+            msgDiv.style.backgroundColor = color === "red" ? "#ff6b6b33" : "#51cf6633";
+            msgDiv.style.color = color === "red" ? "#ff6b6b" : "#51cf66";
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Starmon Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="card-login">
+        <h1>STARMON HUB</h1>
+        <p>Acesse sua conta de mestre</p>
+
+        <div id="error-msg" style="color: #ff6b6b; margin-bottom: 10px; display: none;"></div>
+
+        <input type="email" id="email" placeholder="Seu E-mail" required>
+        <input type="password" id="pass" placeholder="Sua Senha" required>
+        
+        <button id="btn-login" onclick="fazerLogin()">ENTRAR NO HANGAR</button>
+        
+        <p style="margin-top: 20px; font-size: 14px;">
+            Não tem uma conta? <a href="index.html" style="color: var(--main);">Cadastre-se aqui</a>
+        </p>
+    </div>
+
+    <script>
+        async function fazerLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('pass').value;
+            const errorDiv = document.getElementById('error-msg');
+            const btn = document.getElementById('btn-login');
+
+            if (!email || !password) {
+                errorDiv.innerText = "Preencha todos os campos!";
+                errorDiv.style.display = "block";
+                return;
+            }
+
+            btn.innerText = "AUTENTICANDO...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Salva os dados do jogador para usar no Hangar e Batalha
+                    localStorage.setItem('starmon_user', JSON.stringify(data));
+                    window.location.href = 'hangar.html';
+                } else {
+                    errorDiv.innerText = data.error || "Erro ao entrar.";
+                    errorDiv.style.display = "block";
+                    btn.innerText = "ENTRAR NO HANGAR";
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                errorDiv.innerText = "Erro de conexão com o servidor.";
+                errorDiv.style.display = "block";
+                btn.innerText = "ENTRAR NO HANGAR";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

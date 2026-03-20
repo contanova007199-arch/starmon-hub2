@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Batalha Selvagem - Starmon Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .battle-area { display: flex; justify-content: space-around; align-items: center; margin-top: 50px; }
+        .stat-bar { width: 100%; height: 15px; background: #444; border-radius: 10px; margin-top: 5px; }
+        .hp-fill { height: 100%; background: #ff6b6b; width: 100%; transition: 0.5s; }
+        .log { background: #222; padding: 15px; height: 150px; overflow-y: auto; margin-top: 20px; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="header-stats">
+        <span>Nível Jogador: <b id="p-lv">1</b></span>
+        <span>Créditos: <b id="p-credits">0</b></span>
+    </div>
+
+    <div class="battle-area">
+        <div class="entity">
+            <img id="meu-starmon" src="" width="150">
+            <p>Seu Starmon (Lv. <span id="m-lv">1</span>)</p>
+            <div class="stat-bar"><div id="my-hp" class="hp-fill"></div></div>
+        </div>
+
+        <h1>VS</h1>
+
+        <div class="entity">
+            <img src="assets/monstros/selvagem.png" width="150">
+            <p>Selvagem (Lv. <span id="s-lv">1</span>)</p>
+            <div class="stat-bar"><div id="s-hp" class="hp-fill"></div></div>
+        </div>
+    </div>
+
+    <button class="btn-start" onclick="atacar()">ATACAR!</button>
+    <div class="log" id="battle-log">Início da batalha!</div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('starmon_user'));
+        document.getElementById('p-lv').innerText = user.level;
+        document.getElementById('p-credits').innerText = user.credits;
+        document.getElementById('meu-starmon').src = `assets/monstros/${user.uniqueId.split('-')[0]}_1.png`;
+
+        let enemyHP = 100;
+        let myHP = 100;
+
+        function atacar() {
+            if(enemyHP <= 0) return;
+
+            // Dano causado
+            let dano = Math.floor(Math.random() * 20) + 10;
+            enemyHP -= dano;
+            document.getElementById('s-hp').style.width = enemyHP + "%";
+            document.getElementById('battle-log').innerHTML += `<br>Você deu ${dano} de dano!`;
+
+            if(enemyHP <= 0) {
+                finalizarVitoria();
+            }
+        }
+
+        function finalizarVitoria() {
+            document.getElementById('battle-log').innerHTML += `<br><b style="color:gold">VITÓRIA!</b>`;
+            
+            // Lógica de Recompensas
+            let ganhouCreditos = Math.floor(Math.random() * 20) + 5;
+            let ganhouXP = 50;
+            let dropOvo = Math.random() < 0.05; // 5% de chance (Difícil)
+
+            let msg = `Você ganhou ${ganhouCreditos} créditos e ${ganhouXP} XP!`;
+            if(dropOvo) {
+                msg += `<br><b>DROP RARO: Você encontrou um Ovo Comum (30min)!</b>`;
+                // Aqui você salvaria o ovo no inventário do jogador
+            }
+
+            alert(msg);
+            window.location.href = 'hangar.html';
+        }
+    </script>
+</body>
+</html>

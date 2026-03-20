@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Hangar - Starmon Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .container { padding: 20px; max-width: 1000px; margin: 0 auto; }
+        .starmon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 30px; }
+        .card { background: #1e1e1e; border: 2px solid #333; border-radius: 20px; padding: 20px; position: relative; transition: 0.3s; }
+        .card:hover { border-color: #4facfe; transform: translateY(-5px); }
+        .timer-box { font-size: 24px; font-weight: bold; color: #4facfe; margin: 15px 0; }
+        .badge-id { background: #333; padding: 5px 12px; border-radius: 15px; font-size: 12px; color: #aaa; }
+        .btn-logout { background: #ff4757; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+    </style>
+</head>
+<body onload="verificarSessao()">
+
+    <header class="top-bar">
+        <div class="user-info">
+            <span id="p-id" class="badge-id">ID: ---</span>
+            <span id="p-name" style="font-weight: bold; margin-left: 10px;">Piloto</span>
+        </div>
+        <div class="wallet">
+            <span class="credits">Credits: <b id="p-credits">0</b></span>
+            <span class="diamonds" style="margin-left: 15px;">Diamonds: <b id="p-diamonds">0</b></span>
+        </div>
+        <button class="btn-logout" onclick="sair()">SAIR</button>
+    </header>
+
+    <div class="container">
+        <h1>BEM-VINDO AO HANGAR</h1>
+        <p>Seus Starmons ativos e incubações em curso.</p>
+
+        <div class="starmon-grid" id="hangar-grid">
+            </div>
+    </div>
+
+    <script>
+        let userData = null;
+
+        // 1. VERIFICA SE O JOGADOR ESTÁ LOGADO
+        function verificarSessao() {
+            const session = localStorage.getItem('starmon_user');
+            
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            userData = JSON.parse(session);
+            atualizarInterface();
+            iniciarProcessoInicial();
+        }
+
+        // 2. ATUALIZA OS DADOS DA TELA
+        function atualizarInterface() {
+            document.getElementById('p-id').innerText = `ID: ${userData.uniqueId}`;
+            document.getElementById('p-name').innerText = userData.username;
+            document.getElementById('p-credits').innerText = userData.credits;
+            document.getElementById('p-diamonds').innerText = userData.diamonds;
+        }
+
+        // 3. LÓGICA DO PRIMEIRO OVO (10 SEGUNDOS)
+        function iniciarProcessoInicial() {
+            const grid = document.getElementById('hangar-grid');
+            
+            // Cria o card de incubação
+            grid.innerHTML = `
+                <div class="card" id="primeiro-slot">
+                    <img src="assets/itens/ovo.png" id="sprite" width="160" style="margin-top: 10px;">
+                    <h3 id="status-txt">Incubando Bio-Sinal...</h3>
+                    <div class="timer-box" id="timer">10s</div>
+                    <p style="font-size: 12px; color: #666;">Origem: Planeta ${userData.origin}</p>
+                </div>
+            `;
+
+            let timeLeft = 10;
+            const contagem = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft + 's';
+
+                if (timeLeft <= 0) {
+                    clearInterval(contagem);
+                    chocar();
+                }
+            }, 1000);
+        }
+
+        // 4. REVELA O MONSTRO CONFORME O PLANETA
+        function chocar() {
+            const sprite = document.getElementById('sprite');
+            const status = document.getElementById('status-txt');
+            const timer = document.getElementById('timer');
+
+            // Define qual imagem carregar baseado na sigla do ID (VUL, ELE, etc)
+            const prefixo = userData.origin; // Pega do campo origin salvo no banco
+            
+            // Caminho da imagem: assets/monstros/VUL_1.png
+            sprite.src = `assets/monstros/${prefixo}_1.png`;
+            sprite.onerror = function() {
+                this.src = 'assets/monstros/placeholder.png'; // Caso a imagem não exista
+                console.error("Imagem não encontrada: " + this.src);
+            };
+
+            status.innerText = "STARMON ESTÁGIO 1";
+            status.style.color = "#4facfe";
+            timer.innerHTML = "<span style='color: #51cf66;'>PRONTO PARA COMBATE</span>";
+            
+            // Adiciona um botão de Detalhes que antes não existia
+            const btn = document.createElement('button');
+            btn.innerText = "VER ATRIBUTOS (IVs)";
+            btn.className = "btn-register"; // Reutiliza estilo do CSS
+            btn.style.padding = "10px";
+            btn.onclick = () => alert("Ataque: 25 | Defesa: 20 | Velocidade: 18");
+            document.getElementById('primeiro-slot').appendChild(btn);
+        }
+
+        // 5. FUNÇÃO DE LOGOUT
+        function sair() {
+            localStorage.removeItem('starmon_user');
+            window.location.href = 'login.html';
+        }
+    </script>
+
+</body>
+</html>
